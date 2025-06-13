@@ -111,15 +111,15 @@ export default function AdvancedMortgageCalculator() {
           <div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
               {results && <>
-                <div className="border border-cyan-700 rounded-lg p-6 text-center flex flex-col items-center justify-center">
+                <div className="border border-cyan-700 rounded-2xl p-6 text-center flex flex-col items-center justify-center">
                   <div className="text-gray-400 text-sm mb-1">Monthly Payment</div>
                   <div className="text-3xl font-bold text-white mb-1">{formatCurrency(results.monthlyPayment)}</div>
                 </div>
-                <div className="border border-cyan-700 rounded-lg p-6 text-center flex flex-col items-center justify-center">
+                <div className="border border-cyan-700 rounded-2xl p-6 text-center flex flex-col items-center justify-center">
                   <div className="text-gray-400 text-sm mb-1">Total Interest</div>
                   <div className="text-3xl font-bold text-white mb-1">{formatCurrency(results.totalInterest)}</div>
                 </div>
-                <div className="border border-cyan-700 rounded-lg p-6 text-center flex flex-col items-center justify-center">
+                <div className="border border-cyan-700 rounded-2xl p-6 text-center flex flex-col items-center justify-center">
                   <div className="text-gray-400 text-sm mb-1">Total Cost</div>
                   <div className="text-3xl font-bold text-white mb-1">{formatCurrency(results.totalCost)}</div>
                 </div>
