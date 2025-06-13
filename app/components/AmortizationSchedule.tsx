@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { MortgageResults, AmortizationEntry } from "../types/mortgage";
+import type { MortgageResults } from "../types/mortgage";
 import { formatCurrency } from "../utils/formatters";
 import { groupByYear } from "../utils/mortgageCalculations";
 
@@ -24,62 +24,64 @@ export default function AmortizationSchedule({ results, interestChangeMonths }: 
   };
 
   return (
-    <div className="overflow-x-auto">
-      <h2 className="text-xl font-semibold mb-4">Amortization Schedule</h2>
-      <table className="min-w-full border-collapse">
-        <thead>
-          <tr className="bg-gray-100 dark:bg-gray-700">
-            <th className="border p-2 text-gray-900 dark:text-gray-100">Year</th>
-            <th className="border p-2 text-gray-900 dark:text-gray-100">Payment</th>
-            <th className="border p-2 text-gray-900 dark:text-gray-100">Principal</th>
-            <th className="border p-2 text-gray-900 dark:text-gray-100">Interest</th>
-            <th className="border p-2 text-gray-900 dark:text-gray-100">Remaining Balance</th>
-          </tr>
-        </thead>
-        <tbody>
-          {groupByYear(results.amortizationSchedule).map((yearRow) => (
-            <>
-              <tr
-                key={"year-" + yearRow.year}
-                className="hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer font-semibold"
-                onClick={() => handleYearClick(yearRow.year)}
-              >
-                <td className="border p-2">{yearRow.year}</td>
-                <td className="border p-2">{formatCurrency(yearRow.sumPayment)}</td>
-                <td className="border p-2">{formatCurrency(yearRow.sumPrincipal)}</td>
-                <td className="border p-2">{formatCurrency(yearRow.sumInterest)}</td>
-                <td className="border p-2">{formatCurrency(yearRow.endBalance)}</td>
-              </tr>
-              {expandedYears.has(yearRow.year) &&
-                yearRow.months.map((row) => (
-                  <tr
-                    key={"year-" + yearRow.year + "-month-" + row.month}
-                    className="hover:bg-gray-50 dark:hover:bg-gray-800 text-sm"
-                  >
-                    <td className="border p-2 pl-8">
-                      Måned {((row.month - 1) % 12) + 1}{" "}
-                      <span className="text-xs text-gray-500">({row.interestRate.toFixed(2)}%)</span>
-                      {row.extraDownpayment && (
-                        <span className="ml-2 text-xs text-green-600 dark:text-green-400 font-semibold">
-                          + Ekstra nedbetaling: {formatCurrency(row.extraDownpayment)}
-                        </span>
-                      )}
-                      {interestChangeMonths.has(row.month) && (
-                        <span className="ml-2 text-xs text-blue-600 dark:text-blue-400 font-semibold">
-                          Renteendring!
-                        </span>
-                      )}
-                    </td>
-                    <td className="border p-2">{formatCurrency(row.payment)}</td>
-                    <td className="border p-2">{formatCurrency(row.principal)}</td>
-                    <td className="border p-2">{formatCurrency(row.interest)}</td>
-                    <td className="border p-2">{formatCurrency(row.remainingBalance)}</td>
-                  </tr>
-                ))}
-            </>
-          ))}
-        </tbody>
-      </table>
+    <div className="mt-8">
+      <h2 className="text-xl font-semibold text-white mb-4">Yearly Summary</h2>
+      <div className="overflow-x-auto">
+        <table className="min-w-full rounded-3xl shadow text-base bg-transparent">
+          <thead>
+            <tr className="bg-gray-800/70 text-white text-lg">
+              <th className="border-b border-cyan-700 p-4 font-semibold rounded-tl-2xl">Year</th>
+              <th className="border-b border-cyan-700 p-4 font-semibold">Payment</th>
+              <th className="border-b border-cyan-700 p-4 font-semibold">Principal</th>
+              <th className="border-b border-cyan-700 p-4 font-semibold">Interest</th>
+              <th className="border-b border-cyan-700 p-4 font-semibold rounded-tr-2xl">Remaining Balance</th>
+            </tr>
+          </thead>
+          <tbody>
+            {groupByYear(results.amortizationSchedule).map((yearRow, idx, arr) => (
+              <>
+                <tr
+                  key={"year-" + yearRow.year}
+                  className="hover:bg-gray-700 cursor-pointer font-semibold text-gray-100 text-base border-b border-cyan-700 last:border-b-0"
+                  onClick={() => handleYearClick(yearRow.year)}
+                >
+                  <td className="p-4 border-b border-cyan-700">{yearRow.year + 1}</td>
+                  <td className="p-4 border-b border-cyan-700">{formatCurrency(yearRow.sumPayment)}</td>
+                  <td className="p-4 border-b border-cyan-700">{formatCurrency(yearRow.sumPrincipal)}</td>
+                  <td className="p-4 border-b border-cyan-700">{formatCurrency(yearRow.sumInterest)}</td>
+                  <td className="p-4 border-b border-cyan-700">{formatCurrency(yearRow.endBalance)}</td>
+                </tr>
+                {expandedYears.has(yearRow.year) &&
+                  yearRow.months.map((row, i, arr2) => (
+                    <tr
+                      key={"year-" + yearRow.year + "-month-" + row.month}
+                      className="hover:bg-gray-700 text-sm text-gray-300 border-b border-cyan-700 last:border-b-0"
+                    >
+                      <td className="p-3 pl-10 border-b border-cyan-700">
+                        Month {((row.month - 1) % 12) + 1}{" "}
+                        <span className="text-xs text-gray-400">({row.interestRate.toFixed(2)}%)</span>
+                        {row.extraDownpayment && (
+                          <span className="ml-2 text-xs text-green-400 font-semibold">
+                            + Extra downpayment: {formatCurrency(row.extraDownpayment)}
+                          </span>
+                        )}
+                        {interestChangeMonths.has(row.month) && (
+                          <span className="ml-2 text-xs text-cyan-400 font-semibold">
+                            Interest rate change!
+                          </span>
+                        )}
+                      </td>
+                      <td className="p-3 border-b border-cyan-700">{formatCurrency(row.payment)}</td>
+                      <td className="p-3 border-b border-cyan-700">{formatCurrency(row.principal)}</td>
+                      <td className="p-3 border-b border-cyan-700">{formatCurrency(row.interest)}</td>
+                      <td className="p-3 border-b border-cyan-700">{formatCurrency(row.remainingBalance)}</td>
+                    </tr>
+                  ))}
+              </>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

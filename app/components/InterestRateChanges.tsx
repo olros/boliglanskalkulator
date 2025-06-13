@@ -41,22 +41,22 @@ export default function InterestRateChanges({
   };
 
   return (
-    <div className="mb-8 bg-gray-50 dark:bg-gray-800 p-4 rounded-lg">
-      <h2 className="text-lg font-semibold mb-2 text-gray-900 dark:text-white">Interest Rate Changes</h2>
-      <div className="mb-2">
-        <label className="flex items-center gap-2 text-sm font-medium text-gray-900 dark:text-gray-100">
+    <>
+      <h2 className="text-white font-semibold text-lg mb-4">Interest Rate Changes</h2>
+      <div className="mb-4">
+        <label className="flex items-center gap-2 text-sm font-medium text-gray-200">
           <input
             type="checkbox"
             checked={keepPaymentOnRateDecrease}
             onChange={e => onKeepPaymentChange(e.target.checked)}
-            className="form-checkbox h-4 w-4 text-blue-600"
+            className="form-checkbox h-4 w-4 text-cyan-600"
           />
-          When interest rate decreases, keep monthly payment the same and shorten the loan period
+          <span className="text-gray-300">When interest rate decreases, keep monthly payment the same and shorten the loan period</span>
         </label>
       </div>
-      <div className="flex flex-wrap gap-4 items-end mb-2">
+      <div className="flex flex-wrap gap-4 items-end mb-4">
         <div>
-          <label className="block text-xs font-medium mb-1">Year</label>
+          <label className="block text-xs font-medium text-gray-300 mb-1">Year</label>
           <input
             type="number"
             min={0}
@@ -67,11 +67,11 @@ export default function InterestRateChanges({
                 year: parseInt(e.target.value) || 0,
               }))
             }
-            className="w-20 p-2 border rounded"
+            className="w-24 p-2 bg-gray-800 border border-gray-700 text-white placeholder-gray-400 rounded-lg"
           />
         </div>
         <div>
-          <label className="block text-xs font-medium mb-1">Month</label>
+          <label className="block text-xs font-medium text-gray-300 mb-1">Month</label>
           <input
             type="number"
             min={0}
@@ -83,11 +83,11 @@ export default function InterestRateChanges({
                 month: parseInt(e.target.value) || 0,
               }))
             }
-            className="w-20 p-2 border rounded"
+            className="w-24 p-2 bg-gray-800 border border-gray-700 text-white placeholder-gray-400 rounded-lg"
           />
         </div>
         <div>
-          <label className="block text-xs font-medium mb-1">New Rate (%)</label>
+          <label className="block text-xs font-medium text-gray-300 mb-1">New Rate (%)</label>
           <input
             type="number"
             min={0}
@@ -99,11 +99,11 @@ export default function InterestRateChanges({
                 newRate: parseFloat(e.target.value) || 0,
               }))
             }
-            className="w-24 p-2 border rounded"
+            className="w-32 p-2 bg-gray-800 border border-gray-700 text-white placeholder-gray-400 rounded-lg"
           />
         </div>
         <button
-          className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
+          className="bg-cyan-600 hover:bg-cyan-500 text-white font-bold rounded-lg px-5 py-2 text-sm shadow"
           onClick={handleAddChange}
           disabled={
             !editChange ||
@@ -117,14 +117,14 @@ export default function InterestRateChanges({
         </button>
         {editChange && (
           <button
-            className="ml-2 px-4 py-2 rounded border border-gray-400 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700"
+            className="ml-2 px-5 py-2 rounded-lg border border-gray-500 text-gray-300 hover:bg-gray-700 text-sm"
             onClick={() => setEditChange(null)}
           >
             Cancel
           </button>
         )}
         {typeof interestDifference !== 'undefined' && (
-          <div className="ml-8 text-sm font-medium text-gray-900 dark:text-gray-100">
+          <div className="ml-8 text-sm font-medium text-cyan-300">
             Interest difference: {formatCurrency(interestDifference)}
           </div>
         )}
@@ -134,41 +134,43 @@ export default function InterestRateChanges({
           <div className="text-gray-500 text-sm">No interest rate changes added.</div>
         )}
         {interestChanges.length > 0 && (
-          <table className="min-w-full border-collapse text-sm">
-            <thead>
-              <tr className="bg-gray-100 dark:bg-gray-700">
-                <th className="border p-2 text-gray-900 dark:text-gray-100">Year</th>
-                <th className="border p-2 text-gray-900 dark:text-gray-100">Month</th>
-                <th className="border p-2 text-gray-900 dark:text-gray-100">New Rate (%)</th>
-                <th className="border p-2 text-gray-900 dark:text-gray-100">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {interestChanges.map((c) => (
-                <tr key={c.id}>
-                  <td className="border p-2">{c.year}</td>
-                  <td className="border p-2">{c.month}</td>
-                  <td className="border p-2">{c.newRate}</td>
-                  <td className="border p-2">
-                    <button
-                      className="text-blue-600 hover:underline mr-2"
-                      onClick={() => setEditChange({ ...c })}
-                    >
-                      Edit
-                    </button>
-                    <button
-                      className="text-red-600 hover:underline"
-                      onClick={() => onChangeDeleted(c.id)}
-                    >
-                      Delete
-                    </button>
-                  </td>
+          <div className="overflow-x-auto">
+            <table className="min-w-full bg-gray-800 border border-gray-700 rounded-lg text-xs">
+              <thead>
+                <tr className="bg-gray-900 text-white">
+                  <th className="border-b border-gray-700 p-2 font-semibold">Year</th>
+                  <th className="border-b border-gray-700 p-2 font-semibold">Month</th>
+                  <th className="border-b border-gray-700 p-2 font-semibold">New Rate (%)</th>
+                  <th className="border-b border-gray-700 p-2 font-semibold">Actions</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {interestChanges.map((c) => (
+                  <tr key={c.id} className="hover:bg-gray-700">
+                    <td className="p-2 text-gray-100">{c.year}</td>
+                    <td className="p-2 text-gray-100">{c.month}</td>
+                    <td className="p-2 text-gray-100">{c.newRate}</td>
+                    <td className="p-2">
+                      <button
+                        className="text-cyan-400 hover:underline mr-2 rounded-lg px-2 py-1 text-xs"
+                        onClick={() => setEditChange({ ...c })}
+                      >
+                        Edit
+                      </button>
+                      <button
+                        className="text-red-400 hover:underline rounded-lg px-2 py-1 text-xs"
+                        onClick={() => onChangeDeleted(c.id)}
+                      >
+                        Delete
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </div>
-    </div>
+    </>
   );
 } 

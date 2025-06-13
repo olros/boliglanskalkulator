@@ -35,11 +35,11 @@ export default function ExtraDownpayments({
   };
 
   return (
-    <div className="mb-8 bg-gray-50 dark:bg-gray-800 p-4 rounded-lg">
-      <h2 className="text-lg font-semibold mb-2 text-gray-900 dark:text-white">Extra Downpayments</h2>
-      <div className="flex flex-wrap gap-4 items-end mb-2">
+    <>
+      <h2 className="text-white font-semibold text-lg mb-4">Extra Downpayments</h2>
+      <div className="flex flex-wrap gap-4 items-end mb-4">
         <div>
-          <label className="block text-xs font-medium mb-1">Year</label>
+          <label className="block text-xs font-medium text-gray-300 mb-1">Year</label>
           <input
             type="number"
             min={0}
@@ -50,11 +50,11 @@ export default function ExtraDownpayments({
                 year: parseInt(e.target.value) || 0,
               }))
             }
-            className="w-20 p-2 border rounded"
+            className="w-24 p-2 bg-gray-800 border border-gray-700 text-white placeholder-gray-400 rounded-lg"
           />
         </div>
         <div>
-          <label className="block text-xs font-medium mb-1">Month</label>
+          <label className="block text-xs font-medium text-gray-300 mb-1">Month</label>
           <input
             type="number"
             min={0}
@@ -66,11 +66,11 @@ export default function ExtraDownpayments({
                 month: parseInt(e.target.value) || 0,
               }))
             }
-            className="w-20 p-2 border rounded"
+            className="w-24 p-2 bg-gray-800 border border-gray-700 text-white placeholder-gray-400 rounded-lg"
           />
         </div>
         <div>
-          <label className="block text-xs font-medium mb-1">Amount (kr)</label>
+          <label className="block text-xs font-medium text-gray-300 mb-1">Amount (kr)</label>
           <input
             type="number"
             min={0}
@@ -82,11 +82,11 @@ export default function ExtraDownpayments({
                 amount: parseFloat(e.target.value) || 0,
               }))
             }
-            className="w-28 p-2 border rounded"
+            className="w-32 p-2 bg-gray-800 border border-gray-700 text-white placeholder-gray-400 rounded-lg"
           />
         </div>
         <button
-          className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
+          className="bg-cyan-600 hover:bg-cyan-500 text-white font-bold rounded-lg px-5 py-2 text-sm shadow"
           onClick={handleAddDownpayment}
           disabled={
             !editDownpayment ||
@@ -100,7 +100,7 @@ export default function ExtraDownpayments({
         </button>
         {editDownpayment && (
           <button
-            className="ml-2 px-4 py-2 rounded border border-gray-400 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700"
+            className="ml-2 px-5 py-2 rounded-lg border border-gray-500 text-gray-300 hover:bg-gray-700 text-sm"
             onClick={() => setEditDownpayment(null)}
           >
             Cancel
@@ -112,41 +112,43 @@ export default function ExtraDownpayments({
           <div className="text-gray-500 text-sm">No extra downpayments added.</div>
         )}
         {extraDownpayments.length > 0 && (
-          <table className="min-w-full border-collapse text-sm">
-            <thead>
-              <tr className="bg-gray-100 dark:bg-gray-700">
-                <th className="border p-2 text-gray-900 dark:text-gray-100">Year</th>
-                <th className="border p-2 text-gray-900 dark:text-gray-100">Month</th>
-                <th className="border p-2 text-gray-900 dark:text-gray-100">Amount (kr)</th>
-                <th className="border p-2 text-gray-900 dark:text-gray-100">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {extraDownpayments.map((d) => (
-                <tr key={d.id}>
-                  <td className="border p-2">{d.year}</td>
-                  <td className="border p-2">{d.month}</td>
-                  <td className="border p-2">{formatCurrency(d.amount)}</td>
-                  <td className="border p-2">
-                    <button
-                      className="text-blue-600 hover:underline mr-2"
-                      onClick={() => setEditDownpayment({ ...d })}
-                    >
-                      Edit
-                    </button>
-                    <button
-                      className="text-red-600 hover:underline"
-                      onClick={() => onDownpaymentDeleted(d.id)}
-                    >
-                      Delete
-                    </button>
-                  </td>
+          <div className="overflow-x-auto">
+            <table className="min-w-full bg-gray-800 border border-gray-700 rounded-lg text-xs">
+              <thead>
+                <tr className="bg-gray-900 text-white">
+                  <th className="border-b border-gray-700 p-2 font-semibold">Year</th>
+                  <th className="border-b border-gray-700 p-2 font-semibold">Month</th>
+                  <th className="border-b border-gray-700 p-2 font-semibold">Amount (kr)</th>
+                  <th className="border-b border-gray-700 p-2 font-semibold">Actions</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {extraDownpayments.map((d) => (
+                  <tr key={d.id} className="hover:bg-gray-700">
+                    <td className="p-2 text-gray-100">{d.year}</td>
+                    <td className="p-2 text-gray-100">{d.month}</td>
+                    <td className="p-2 text-gray-100">{formatCurrency(d.amount)}</td>
+                    <td className="p-2">
+                      <button
+                        className="text-cyan-400 hover:underline mr-2 rounded-lg px-2 py-1 text-xs"
+                        onClick={() => setEditDownpayment({ ...d })}
+                      >
+                        Edit
+                      </button>
+                      <button
+                        className="text-red-400 hover:underline rounded-lg px-2 py-1 text-xs"
+                        onClick={() => onDownpaymentDeleted(d.id)}
+                      >
+                        Delete
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </div>
-    </div>
+    </>
   );
 } 

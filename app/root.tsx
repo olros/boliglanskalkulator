@@ -32,8 +32,15 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <Meta />
         <Links />
       </head>
-      <body>
-        {children}
+      <body className="bg-[#17222A]">
+        <nav className="w-full bg-[#17222A] border-b border-gray-800 px-4 py-3 flex items-center sticky top-0 z-50">
+          <div className="flex items-center gap-2">
+            <span className="text-white font-bold text-lg">Mortgage Calculator</span>
+          </div>
+        </nav>
+        <div>
+          {children}
+        </div>
         <ScrollRestoration />
         <Scripts />
       </body>

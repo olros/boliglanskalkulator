@@ -7,19 +7,13 @@ interface Props {
 
 export default function MortgageSummary({ results }: Props) {
   return (
-    <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg">
-      <h2 className="text-xl font-semibold mb-4 text-gray-900 dark:text-white">Summary</h2>
-      <div className="space-y-2 text-gray-800 dark:text-gray-100">
-        <p>
-          <span className="font-medium">Monthly Payment:</span> {formatCurrency(results.monthlyPayment)}
-        </p>
-        <p>
-          <span className="font-medium">Total Interest:</span> {formatCurrency(results.totalInterest)}
-        </p>
-        <p>
-          <span className="font-medium">Total Cost:</span> {formatCurrency(results.totalCost)}
-        </p>
-      </div>
-    </div>
+    <>
+      <div className="text-gray-400 text-sm mb-1">Monthly Payment</div>
+      <div className="text-3xl font-bold text-white mb-1">{formatCurrency(results.monthlyPayment)}</div>
+      <div className="text-gray-400 text-sm mb-1">Total Interest</div>
+      <div className="text-3xl font-bold text-white mb-1">{formatCurrency(results.totalInterest)}</div>
+      <div className="text-gray-400 text-sm mb-1">Total Cost</div>
+      <div className="text-3xl font-bold text-white mb-1">{formatCurrency(results.totalCost)}</div>
+    </>
   );
 } 
