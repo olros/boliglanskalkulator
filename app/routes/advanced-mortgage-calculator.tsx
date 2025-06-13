@@ -15,6 +15,13 @@ interface InterestChange {
   newRate: number;
 }
 
+interface ExtraDownpayment {
+  id: number;
+  year: number;
+  month: number;
+  amount: number;
+}
+
 interface MortgageResults {
   monthlyPayment: number;
   totalInterest: number;
@@ -26,6 +33,7 @@ interface MortgageResults {
     interest: number;
     remainingBalance: number;
     interestRate: number;
+    extraDownpayment?: number;
   }[];
 }
 
@@ -40,30 +48,43 @@ export default function AdvancedMortgageCalculator() {
 
   const [interestChanges, setInterestChanges] = useState<InterestChange[]>([]);
   const [editChange, setEditChange] = useState<InterestChange | null>(null);
+  const [extraDownpayments, setExtraDownpayments] = useState<ExtraDownpayment[]>([]);
+  const [editDownpayment, setEditDownpayment] = useState<ExtraDownpayment | null>(null);
   const [results, setResults] = useState<MortgageResults | null>(null);
   const [baseResults, setBaseResults] = useState<MortgageResults | null>(null);
   const [expandedYears, setExpandedYears] = useState<Set<number>>(new Set());
   const [changeId, setChangeId] = useState(1);
+  const [downpaymentId, setDownpaymentId] = useState(1);
 
   const numberFormatter = new Intl.NumberFormat("nb-NO");
 
-  // Calculate mortgage with interest changes
+  // Calculate mortgage with interest changes and extra downpayments
   const calculateMortgage = (
     inputs: MortgageInputs,
-    interestChanges: InterestChange[]
+    interestChanges: InterestChange[],
+    extraDownpayments: ExtraDownpayment[]
   ): MortgageResults => {
     const totalMonths = inputs.yearsRemaining * 12 + inputs.monthsRemaining;
     // Sort changes by when they take effect
     const sortedChanges = [...interestChanges].sort(
       (a, b) => a.year * 12 + a.month - (b.year * 12 + b.month)
     );
+    const sortedDownpayments = [...extraDownpayments].sort(
+      (a, b) => a.year * 12 + a.month - (b.year * 12 + b.month)
+    );
     let changeIdx = 0;
+    let downpaymentIdx = 0;
     let currentRate = inputs.interestRate;
     let remainingBalance = inputs.loanAmount;
     let totalInterest = 0;
     const schedule: MortgageResults["amortizationSchedule"] = [];
     let monthsLeft = totalMonths;
     let month = 1;
+    // Calculate initial monthly payment (and recalc only on interest rate change)
+    let monthlyInterestRate = currentRate / 100 / 12;
+    let payment =
+      (remainingBalance * monthlyInterestRate * Math.pow(1 + monthlyInterestRate, monthsLeft)) /
+      (Math.pow(1 + monthlyInterestRate, monthsLeft) - 1);
     while (monthsLeft > 0 && remainingBalance > 0.01) {
       // Check if a rate change happens this month
       if (
@@ -71,15 +92,29 @@ export default function AdvancedMortgageCalculator() {
         month === sortedChanges[changeIdx].year * 12 + sortedChanges[changeIdx].month + 1
       ) {
         currentRate = sortedChanges[changeIdx].newRate;
+        monthlyInterestRate = currentRate / 100 / 12;
+        // Recalculate payment for remaining period at new rate
+        payment =
+          (remainingBalance * monthlyInterestRate * Math.pow(1 + monthlyInterestRate, monthsLeft)) /
+          (Math.pow(1 + monthlyInterestRate, monthsLeft) - 1);
         changeIdx++;
       }
-      const monthlyInterestRate = currentRate / 100 / 12;
-      // Recalculate payment for remaining period
-      const payment =
-        (remainingBalance * monthlyInterestRate * Math.pow(1 + monthlyInterestRate, monthsLeft)) /
-        (Math.pow(1 + monthlyInterestRate, monthsLeft) - 1);
       const interestPayment = remainingBalance * monthlyInterestRate;
-      const principalPayment = payment - interestPayment;
+      let principalPayment = payment - interestPayment;
+      let extraDownpayment = 0;
+      // Check if an extra downpayment happens this month
+      if (
+        downpaymentIdx < sortedDownpayments.length &&
+        month === sortedDownpayments[downpaymentIdx].year * 12 + sortedDownpayments[downpaymentIdx].month + 1
+      ) {
+        extraDownpayment = Math.min(sortedDownpayments[downpaymentIdx].amount, remainingBalance - principalPayment);
+        remainingBalance -= extraDownpayment;
+        downpaymentIdx++;
+      }
+      // If this is the last payment, adjust to pay off the rest
+      if (remainingBalance - principalPayment < 0.01) {
+        principalPayment = remainingBalance;
+      }
       remainingBalance -= principalPayment;
       totalInterest += interestPayment;
       schedule.push({
@@ -89,21 +124,23 @@ export default function AdvancedMortgageCalculator() {
         interest: interestPayment,
         remainingBalance: Math.max(0, remainingBalance),
         interestRate: currentRate,
+        ...(extraDownpayment > 0 ? { extraDownpayment } : {}),
       });
       monthsLeft--;
       month++;
+      if (remainingBalance < 0.01) break;
     }
     return {
       monthlyPayment: schedule.length > 0 ? schedule[0].payment : 0,
       totalInterest,
-      totalCost: inputs.loanAmount + totalInterest + (inputs.monthlyFee * schedule.length),
+      totalCost: inputs.loanAmount + totalInterest + (inputs.monthlyFee * schedule.length) + extraDownpayments.reduce((a, d) => a + d.amount, 0),
       amortizationSchedule: schedule,
     };
   };
 
-  // Calculate base mortgage (no interest changes)
+  // Calculate base mortgage (no interest changes or downpayments)
   const calculateBaseMortgage = (inputs: MortgageInputs) =>
-    calculateMortgage(inputs, []);
+    calculateMortgage(inputs, [], []);
 
   useEffect(() => {
     if (
@@ -111,10 +148,10 @@ export default function AdvancedMortgageCalculator() {
       inputs.interestRate > 0 &&
       (inputs.yearsRemaining > 0 || inputs.monthsRemaining > 0)
     ) {
-      setResults(calculateMortgage(inputs, interestChanges));
+      setResults(calculateMortgage(inputs, interestChanges, extraDownpayments));
       setBaseResults(calculateBaseMortgage(inputs));
     }
-  }, [inputs, interestChanges]);
+  }, [inputs, interestChanges, extraDownpayments]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -159,7 +196,42 @@ export default function AdvancedMortgageCalculator() {
     if (editChange && editChange.id === id) setEditChange(null);
   };
 
-  // Group amortization schedule by year
+  // Extra downpayment handlers
+  const handleAddDownpayment = () => {
+    if (
+      editDownpayment &&
+      editDownpayment.year >= 0 &&
+      editDownpayment.month >= 0 &&
+      editDownpayment.month < 12 &&
+      editDownpayment.amount > 0
+    ) {
+      if (editDownpayment.id) {
+        // Update
+        setExtraDownpayments((prev) =>
+          prev.map((d) => (d.id === editDownpayment.id ? editDownpayment : d))
+        );
+      } else {
+        // Add
+        setExtraDownpayments((prev) => [
+          ...prev,
+          { ...editDownpayment, id: downpaymentId },
+        ]);
+        setDownpaymentId((id) => id + 1);
+      }
+      setEditDownpayment(null);
+    }
+  };
+
+  const handleEditDownpayment = (down: ExtraDownpayment) => {
+    setEditDownpayment({ ...down });
+  };
+
+  const handleDeleteDownpayment = (id: number) => {
+    setExtraDownpayments((prev) => prev.filter((d) => d.id !== id));
+    if (editDownpayment && editDownpayment.id === id) setEditDownpayment(null);
+  };
+
+  // Group amortization schedule by year (starting from year 0)
   function groupByYear(schedule: MortgageResults["amortizationSchedule"]) {
     const years: {
       year: number;
@@ -169,7 +241,7 @@ export default function AdvancedMortgageCalculator() {
       sumInterest: number;
       endBalance: number;
     }[] = [];
-    let year = 1;
+    let year = 0;
     let i = 0;
     while (i < schedule.length) {
       const months = schedule.slice(i, i + 12);
@@ -186,6 +258,11 @@ export default function AdvancedMortgageCalculator() {
     }
     return years;
   }
+
+  // Helper: get months where interest rate changes
+  const interestChangeMonths = new Set(
+    interestChanges.map(c => c.year * 12 + c.month + 1)
+  );
 
   const handleYearClick = (year: number) => {
     setExpandedYears((prev) => {
@@ -323,6 +400,121 @@ export default function AdvancedMortgageCalculator() {
         </div>
       </div>
 
+      {/* Extra Downpayments Section */}
+      <div className="mb-8 bg-gray-50 dark:bg-gray-800 p-4 rounded-lg">
+        <h2 className="text-lg font-semibold mb-2 text-gray-900 dark:text-white">Extra Downpayments</h2>
+        <div className="flex flex-wrap gap-4 items-end mb-2">
+          <div>
+            <label className="block text-xs font-medium mb-1">Year</label>
+            <input
+              type="number"
+              min={0}
+              value={editDownpayment ? editDownpayment.year : ""}
+              onChange={(e) =>
+                setEditDownpayment((prev) => ({
+                  ...(prev || { id: 0, year: 0, month: 0, amount: 0 }),
+                  year: parseInt(e.target.value) || 0,
+                }))
+              }
+              className="w-20 p-2 border rounded"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-medium mb-1">Month</label>
+            <input
+              type="number"
+              min={0}
+              max={11}
+              value={editDownpayment ? editDownpayment.month : ""}
+              onChange={(e) =>
+                setEditDownpayment((prev) => ({
+                  ...(prev || { id: 0, year: 0, month: 0, amount: 0 }),
+                  month: parseInt(e.target.value) || 0,
+                }))
+              }
+              className="w-20 p-2 border rounded"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-medium mb-1">Amount (kr)</label>
+            <input
+              type="number"
+              min={0}
+              step={1000}
+              value={editDownpayment ? editDownpayment.amount : ""}
+              onChange={(e) =>
+                setEditDownpayment((prev) => ({
+                  ...(prev || { id: 0, year: 0, month: 0, amount: 0 }),
+                  amount: parseFloat(e.target.value) || 0,
+                }))
+              }
+              className="w-28 p-2 border rounded"
+            />
+          </div>
+          <button
+            className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
+            onClick={handleAddDownpayment}
+            disabled={
+              !editDownpayment ||
+              editDownpayment.year < 0 ||
+              editDownpayment.month < 0 ||
+              editDownpayment.month > 11 ||
+              editDownpayment.amount <= 0
+            }
+          >
+            {editDownpayment && editDownpayment.id ? "Update" : "Add"}
+          </button>
+          {editDownpayment && (
+            <button
+              className="ml-2 px-4 py-2 rounded border border-gray-400 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700"
+              onClick={() => setEditDownpayment(null)}
+            >
+              Cancel
+            </button>
+          )}
+        </div>
+        <div className="mt-2">
+          {extraDownpayments.length === 0 && (
+            <div className="text-gray-500 text-sm">No extra downpayments added.</div>
+          )}
+          {extraDownpayments.length > 0 && (
+            <table className="min-w-full border-collapse text-sm">
+              <thead>
+                <tr className="bg-gray-100 dark:bg-gray-700">
+                  <th className="border p-2 text-gray-900 dark:text-gray-100">Year</th>
+                  <th className="border p-2 text-gray-900 dark:text-gray-100">Month</th>
+                  <th className="border p-2 text-gray-900 dark:text-gray-100">Amount (kr)</th>
+                  <th className="border p-2 text-gray-900 dark:text-gray-100">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {extraDownpayments.map((d) => (
+                  <tr key={d.id}>
+                    <td className="border p-2">{d.year}</td>
+                    <td className="border p-2">{d.month}</td>
+                    <td className="border p-2">{numberFormatter.format(d.amount)} kr</td>
+                    <td className="border p-2">
+                      <button
+                        className="text-blue-600 hover:underline mr-2"
+                        onClick={() => handleEditDownpayment(d)}
+                      >
+                        Edit
+                      </button>
+                      <button
+                        className="text-red-600 hover:underline"
+                        onClick={() => handleDeleteDownpayment(d.id)}
+                      >
+                        Delete
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
+      </div>
+
       {/* Main Inputs and Summary */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
         <div className="space-y-4">
@@ -430,7 +622,15 @@ export default function AdvancedMortgageCalculator() {
                         key={"year-" + yearRow.year + "-month-" + row.month}
                         className="hover:bg-gray-50 dark:hover:bg-gray-800 text-sm"
                       >
-                        <td className="border p-2 pl-8">Måned {((row.month - 1) % 12) + 1} <span className="text-xs text-gray-500">({row.interestRate.toFixed(2)}%)</span></td>
+                        <td className="border p-2 pl-8">
+                          Måned {((row.month - 1) % 12) + 1} <span className="text-xs text-gray-500">({row.interestRate.toFixed(2)}%)</span>
+                          {row.extraDownpayment && (
+                            <span className="ml-2 text-xs text-green-600 dark:text-green-400 font-semibold">+ Ekstra nedbetaling: {numberFormatter.format(row.extraDownpayment)} kr</span>
+                          )}
+                          {interestChangeMonths.has(row.month) && (
+                            <span className="ml-2 text-xs text-blue-600 dark:text-blue-400 font-semibold">Renteendring!</span>
+                          )}
+                        </td>
                         <td className="border p-2">{numberFormatter.format(row.payment)} kr</td>
                         <td className="border p-2">{numberFormatter.format(row.principal)} kr</td>
                         <td className="border p-2">{numberFormatter.format(row.interest)} kr</td>
