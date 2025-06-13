@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import type { Route } from "./+types/advanced-mortgage-calculator";
+import type { Route } from "./+types/calculator";
 import type { MortgageInputs, InterestChange, ExtraDownpayment, MortgageResults } from "../types/mortgage";
 import { calculateMortgage, calculateBaseMortgage, groupByYear } from "../utils/mortgageCalculations";
 import { formatCurrency } from "../utils/formatters";
@@ -17,7 +17,7 @@ export function meta({}: Route.MetaArgs) {
   ];
 }
 
-export default function AdvancedMortgageCalculator() {
+export default function Calculator() {
   const [inputs, setInputs] = useState<MortgageInputs>({
     loanAmount: 0,
     interestRate: 0,
