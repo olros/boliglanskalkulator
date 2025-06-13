@@ -55,6 +55,7 @@ export default function AdvancedMortgageCalculator() {
   const [expandedYears, setExpandedYears] = useState<Set<number>>(new Set());
   const [changeId, setChangeId] = useState(1);
   const [downpaymentId, setDownpaymentId] = useState(1);
+  const [keepPaymentOnRateDecrease, setKeepPaymentOnRateDecrease] = useState(false);
 
   const numberFormatter = new Intl.NumberFormat("nb-NO");
 
@@ -87,16 +88,28 @@ export default function AdvancedMortgageCalculator() {
       (Math.pow(1 + monthlyInterestRate, monthsLeft) - 1);
     while (monthsLeft > 0 && remainingBalance > 0.01) {
       // Check if a rate change happens this month
+      let rateChanged = false;
+      let prevRate = currentRate;
       if (
         changeIdx < sortedChanges.length &&
         month === sortedChanges[changeIdx].year * 12 + sortedChanges[changeIdx].month + 1
       ) {
         currentRate = sortedChanges[changeIdx].newRate;
         monthlyInterestRate = currentRate / 100 / 12;
-        // Recalculate payment for remaining period at new rate
-        payment =
-          (remainingBalance * monthlyInterestRate * Math.pow(1 + monthlyInterestRate, monthsLeft)) /
-          (Math.pow(1 + monthlyInterestRate, monthsLeft) - 1);
+        // Only recalculate payment if:
+        // - The rate increased
+        // - Or the switch is off
+        // - Or this is the first payment
+        if (
+          !keepPaymentOnRateDecrease ||
+          currentRate > prevRate ||
+          month === 1
+        ) {
+          payment =
+            (remainingBalance * monthlyInterestRate * Math.pow(1 + monthlyInterestRate, monthsLeft)) /
+            (Math.pow(1 + monthlyInterestRate, monthsLeft) - 1);
+        }
+        rateChanged = true;
         changeIdx++;
       }
       const interestPayment = remainingBalance * monthlyInterestRate;
@@ -283,6 +296,18 @@ export default function AdvancedMortgageCalculator() {
       {/* Interest Rate Changes Section */}
       <div className="mb-8 bg-gray-50 dark:bg-gray-800 p-4 rounded-lg">
         <h2 className="text-lg font-semibold mb-2 text-gray-900 dark:text-white">Interest Rate Changes</h2>
+        {/* Switch for keeping payment on rate decrease */}
+        <div className="mb-2">
+          <label className="flex items-center gap-2 text-sm font-medium text-gray-900 dark:text-gray-100">
+            <input
+              type="checkbox"
+              checked={keepPaymentOnRateDecrease}
+              onChange={e => setKeepPaymentOnRateDecrease(e.target.checked)}
+              className="form-checkbox h-4 w-4 text-blue-600"
+            />
+            When interest rate decreases, keep monthly payment the same and shorten the loan period
+          </label>
+        </div>
         <div className="flex flex-wrap gap-4 items-end mb-2">
           <div>
             <label className="block text-xs font-medium mb-1">Year</label>
