@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { MortgageResults } from "../types/mortgage";
 import { formatCurrency } from "../utils/formatters";
 import { groupByYear } from "../utils/mortgageCalculations";
+import StyledTable from "./StyledTable";
 
 interface Props {
   results: MortgageResults;
@@ -27,7 +28,7 @@ export default function AmortizationSchedule({ results, interestChangeMonths }: 
     <div className="mt-8">
       <h2 className="text-xl font-semibold text-white mb-4">Yearly Summary</h2>
       <div className="overflow-x-auto">
-        <table className="min-w-full border-separate border-spacing-0 rounded-3xl border border-cyan-700 shadow text-base bg-transparent overflow-hidden">
+        <StyledTable>
           <thead>
             <tr className="bg-gray-800/70 text-white text-lg">
               <th className="border-b border-cyan-700 p-4 font-semibold rounded-tl-2xl">Year</th>
@@ -80,7 +81,7 @@ export default function AmortizationSchedule({ results, interestChangeMonths }: 
               </>
             ))}
           </tbody>
-        </table>
+        </StyledTable>
       </div>
     </div>
   );

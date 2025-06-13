@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { ExtraDownpayment } from "../types/mortgage";
 import { formatCurrency } from "../utils/formatters";
+import StyledTable from "./StyledTable";
 
 interface Props {
   extraDownpayments: ExtraDownpayment[];
@@ -113,7 +114,7 @@ export default function ExtraDownpayments({
         )}
         {extraDownpayments.length > 0 && (
           <div className="overflow-x-auto">
-            <table className="min-w-full bg-gray-800 border border-gray-700 rounded-lg text-xs">
+            <StyledTable className="text-xs">
               <thead>
                 <tr className="bg-gray-900 text-white">
                   <th className="border-b border-gray-700 p-2 font-semibold">Year</th>
@@ -123,8 +124,8 @@ export default function ExtraDownpayments({
                 </tr>
               </thead>
               <tbody>
-                {extraDownpayments.map((d) => (
-                  <tr key={d.id} className="hover:bg-gray-700">
+                {extraDownpayments.map((d, idx) => (
+                  <tr key={d.id} className={`hover:bg-gray-700 ${idx === extraDownpayments.length - 1 ? '' : 'border-b border-cyan-700'}`}>
                     <td className="p-2 text-gray-100">{d.year}</td>
                     <td className="p-2 text-gray-100">{d.month}</td>
                     <td className="p-2 text-gray-100">{formatCurrency(d.amount)}</td>
@@ -145,7 +146,7 @@ export default function ExtraDownpayments({
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </StyledTable>
           </div>
         )}
       </div>

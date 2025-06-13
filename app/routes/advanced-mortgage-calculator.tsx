@@ -7,6 +7,7 @@ import ExtraDownpayments from "../components/ExtraDownpayments";
 import MortgageInputsComponent from "../components/MortgageInputs";
 import MortgageSummary from "../components/MortgageSummary";
 import AmortizationSchedule from "../components/AmortizationSchedule";
+import Card from "../components/Card";
 
 export default function AdvancedMortgageCalculator() {
   const [inputs, setInputs] = useState<MortgageInputs>({
@@ -80,14 +81,14 @@ export default function AdvancedMortgageCalculator() {
         <div className="grid grid-cols-1 md:grid-cols-[2fr_3fr] gap-8">
           {/* Left column: Forms */}
           <div>
-            <div className="border border-cyan-700 rounded-2xl shadow p-8 mb-8">
+            <Card className="mb-8">
               <h2 className="text-2xl font-semibold text-white mb-4">Mortgage Size</h2>
               <MortgageInputsComponent
                 inputs={inputs}
                 onInputChange={(name: string, value: number) => setInputs(prev => ({ ...prev, [name]: value }))}
               />
-            </div>
-            <div className="border border-cyan-700 rounded-2xl p-6 mb-8">
+            </Card>
+            <Card className="mb-8">
               <InterestRateChanges
                 interestChanges={interestChanges}
                 onChangeAdded={handleChangeAdded}
@@ -97,32 +98,32 @@ export default function AdvancedMortgageCalculator() {
                 onKeepPaymentChange={setKeepPaymentOnRateDecrease}
                 interestDifference={results && baseResults ? results.totalInterest - baseResults.totalInterest : undefined}
               />
-            </div>
-            <div className="border border-cyan-700 rounded-2xl p-6 mb-8">
+            </Card>
+            <Card className="mb-8">
               <ExtraDownpayments
                 extraDownpayments={extraDownpayments}
                 onDownpaymentAdded={handleDownpaymentAdded}
                 onDownpaymentUpdated={handleDownpaymentUpdated}
                 onDownpaymentDeleted={handleDownpaymentDeleted}
               />
-            </div>
+            </Card>
           </div>
           {/* Right column: Summaries */}
           <div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
               {results && <>
-                <div className="border border-cyan-700 rounded-2xl p-6 text-center flex flex-col items-center justify-center">
+                <Card className="text-center flex flex-col items-center justify-center">
                   <div className="text-gray-400 text-sm mb-1">Monthly Payment</div>
                   <div className="text-3xl font-bold text-white mb-1">{formatCurrency(results.monthlyPayment)}</div>
-                </div>
-                <div className="border border-cyan-700 rounded-2xl p-6 text-center flex flex-col items-center justify-center">
+                </Card>
+                <Card className="text-center flex flex-col items-center justify-center">
                   <div className="text-gray-400 text-sm mb-1">Total Interest</div>
                   <div className="text-3xl font-bold text-white mb-1">{formatCurrency(results.totalInterest)}</div>
-                </div>
-                <div className="border border-cyan-700 rounded-2xl p-6 text-center flex flex-col items-center justify-center">
+                </Card>
+                <Card className="text-center flex flex-col items-center justify-center">
                   <div className="text-gray-400 text-sm mb-1">Total Cost</div>
                   <div className="text-3xl font-bold text-white mb-1">{formatCurrency(results.totalCost)}</div>
-                </div>
+                </Card>
               </>}
             </div>
             {results && (

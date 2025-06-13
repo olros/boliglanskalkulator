@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { InterestChange } from "../types/mortgage";
 import { formatCurrency } from "../utils/formatters";
+import StyledTable from "./StyledTable";
 
 interface Props {
   interestChanges: InterestChange[];
@@ -135,7 +136,7 @@ export default function InterestRateChanges({
         )}
         {interestChanges.length > 0 && (
           <div className="overflow-x-auto">
-            <table className="min-w-full bg-gray-800 border border-gray-700 rounded-lg text-xs">
+            <StyledTable className="text-xs">
               <thead>
                 <tr className="bg-gray-900 text-white">
                   <th className="border-b border-gray-700 p-2 font-semibold">Year</th>
@@ -145,8 +146,8 @@ export default function InterestRateChanges({
                 </tr>
               </thead>
               <tbody>
-                {interestChanges.map((c) => (
-                  <tr key={c.id} className="hover:bg-gray-700">
+                {interestChanges.map((c, idx) => (
+                  <tr key={c.id} className={`hover:bg-gray-700 ${idx === interestChanges.length - 1 ? '' : 'border-b border-cyan-700'}`}>
                     <td className="p-2 text-gray-100">{c.year}</td>
                     <td className="p-2 text-gray-100">{c.month}</td>
                     <td className="p-2 text-gray-100">{c.newRate}</td>
@@ -167,7 +168,7 @@ export default function InterestRateChanges({
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </StyledTable>
           </div>
         )}
       </div>
