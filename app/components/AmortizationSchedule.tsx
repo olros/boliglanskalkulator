@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, Fragment } from "react";
 import type { MortgageResults } from "../types/mortgage";
 import { formatCurrency } from "../utils/formatters";
 import { groupByYear } from "../utils/mortgageCalculations";
@@ -40,13 +40,12 @@ export default function AmortizationSchedule({ results, interestChangeMonths }: 
           </thead>
           <tbody>
             {groupByYear(results.amortizationSchedule).map((yearRow, idx, arr) => (
-              <>
+              <Fragment key={"year-row-" + yearRow.year}>
                 <tr
-                  key={"year-" + yearRow.year}
                   className={`hover:bg-gray-700 cursor-pointer font-semibold text-gray-100 text-base ${idx === arr.length - 1 ? '' : 'border-b border-cyan-700'}`}
                   onClick={() => handleYearClick(yearRow.year)}
                 >
-                  <td className="p-4">{yearRow.year + 1}</td>
+                  <td className="p-4">{yearRow.year}</td>
                   <td className="p-4">{formatCurrency(yearRow.sumPayment)}</td>
                   <td className="p-4">{formatCurrency(yearRow.sumPrincipal)}</td>
                   <td className="p-4">{formatCurrency(yearRow.sumInterest)}</td>
@@ -55,7 +54,7 @@ export default function AmortizationSchedule({ results, interestChangeMonths }: 
                 {expandedYears.has(yearRow.year) &&
                   yearRow.months.map((row, i, arr2) => (
                     <tr
-                      key={"year-" + yearRow.year + "-month-" + row.month}
+                      key={`year-${yearRow.year}-month-${row.month}`}
                       className={`hover:bg-gray-700 text-sm text-gray-300 ${i === arr2.length - 1 ? '' : 'border-b border-cyan-700'}`}
                     >
                       <td className="p-3 pl-10">
@@ -78,7 +77,7 @@ export default function AmortizationSchedule({ results, interestChangeMonths }: 
                       <td className="p-3">{formatCurrency(row.remainingBalance)}</td>
                     </tr>
                   ))}
-              </>
+              </Fragment>
             ))}
           </tbody>
         </StyledTable>

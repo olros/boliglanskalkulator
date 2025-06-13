@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import type { MortgageInputs, InterestChange, ExtraDownpayment, MortgageResults } from "../types/mortgage";
-import { calculateMortgage, calculateBaseMortgage } from "../utils/mortgageCalculations";
+import { calculateMortgage, calculateBaseMortgage, groupByYear } from "../utils/mortgageCalculations";
 import { formatCurrency } from "../utils/formatters";
 import InterestRateChanges from "../components/InterestRateChanges";
 import ExtraDownpayments from "../components/ExtraDownpayments";
@@ -8,6 +8,7 @@ import MortgageInputsComponent from "../components/MortgageInputs";
 import MortgageSummary from "../components/MortgageSummary";
 import AmortizationSchedule from "../components/AmortizationSchedule";
 import Card from "../components/Card";
+import LoanYearlyStackedBarChart, { type YearlyBarChartData } from "../components/LoanYearlyStackedBarChart";
 
 export default function AdvancedMortgageCalculator() {
   const [inputs, setInputs] = useState<MortgageInputs>({
@@ -110,6 +111,19 @@ export default function AdvancedMortgageCalculator() {
           </div>
           {/* Right column: Summaries */}
           <div>
+            {results && (
+              <div className="mb-10">
+                <LoanYearlyStackedBarChart
+                  data={groupByYear(results.amortizationSchedule).map((yearRow) => ({
+                    year: (yearRow.year + 1).toString(),
+                    principal: Math.round(yearRow.sumPrincipal),
+                    interest: Math.round(yearRow.sumInterest),
+                    remaining: Math.round(yearRow.endBalance),
+                  }))}
+                  height={340}
+                />
+              </div>
+            )}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
               {results && <>
                 <Card className="text-center flex flex-col items-center justify-center">

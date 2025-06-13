@@ -1,4 +1,5 @@
 import React from "react";
+import { twMerge } from "tailwind-merge";
 
 interface CardProps {
   children: React.ReactNode;
@@ -7,7 +8,7 @@ interface CardProps {
 
 export default function Card({ children, className = "" }: CardProps) {
   return (
-    <div className={`border border-cyan-700 rounded-2xl p-6 ${className}`}>
+    <div className={twMerge("border border-cyan-700 rounded-2xl p-6", className)}>
       {children}
     </div>
   );
