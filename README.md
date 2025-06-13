@@ -1,6 +1,6 @@
 # Mortgage Calculator
 
-A modern, interactive mortgage calculator that helps you understand your loan payments and visualize your mortgage journey. Built with React and TypeScript.
+A modern, interactive mortgage calculator (created through vibe-coding with Cursor) that helps you understand your loan payments and visualize your mortgage journey. Built with React and TypeScript.
 
 ## Features
 
