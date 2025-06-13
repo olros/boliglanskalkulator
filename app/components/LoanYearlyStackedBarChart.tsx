@@ -44,6 +44,7 @@ export default function LoanYearlyStackedBarChart({ data, height = 320 }: LoanYe
             legend: 'Amount (kr)',
             legendPosition: 'middle',
             legendOffset: -60,
+            format: (value) => value.toLocaleString('nb-NO'),
           }}
           enableLabel={false}
           tooltip={({ id, value, color, indexValue }) => (

@@ -1,4 +1,11 @@
 import { useState, useEffect } from "react";
+import type { Route } from "./+types/mortgage-calculator";
+
+export function meta({}: Route.MetaArgs) {
+  return [
+    { title: "Mortgage calculator" },
+  ];
+}
 
 interface MortgageInputs {
   loanAmount: number;

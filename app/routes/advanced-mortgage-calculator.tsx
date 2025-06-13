@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import type { Route } from "./+types/advanced-mortgage-calculator";
 import type { MortgageInputs, InterestChange, ExtraDownpayment, MortgageResults } from "../types/mortgage";
 import { calculateMortgage, calculateBaseMortgage, groupByYear } from "../utils/mortgageCalculations";
 import { formatCurrency } from "../utils/formatters";
@@ -9,6 +10,12 @@ import MortgageSummary from "../components/MortgageSummary";
 import AmortizationSchedule from "../components/AmortizationSchedule";
 import Card from "../components/Card";
 import LoanYearlyStackedBarChart, { type YearlyBarChartData } from "../components/LoanYearlyStackedBarChart";
+
+export function meta({}: Route.MetaArgs) {
+  return [
+    { title: "Mortgage calculator" },
+  ];
+}
 
 export default function AdvancedMortgageCalculator() {
   const [inputs, setInputs] = useState<MortgageInputs>({
