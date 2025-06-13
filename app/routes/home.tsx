@@ -25,7 +25,7 @@ export default function Home() {
         </h1>
         
         <Link
-          to="/advanced-mortgage-calculator"
+          to="/calculator"
           className="inline-block px-8 py-4 text-lg font-semibold text-white bg-white/20 
                      backdrop-blur-sm rounded-lg border border-white/30 
                      hover:bg-white/30 transition-all duration-300 
